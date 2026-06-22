@@ -1,0 +1,13 @@
+(* Test executable basis: the astro library (with vendored sml-datetime) plus
+   the harness, helpers, and per-area suites. *)
+$(SML_LIB)/basis/basis.mlb
+
+../src/astro.mlb
+
+harness.sml
+support.sml
+test_julian.sml
+test_kepler.sml
+test_sun.sml
+entry.sml
+main.sml

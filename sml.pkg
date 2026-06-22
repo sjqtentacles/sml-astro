@@ -1,0 +1,5 @@
+package github.com/sjqtentacles/sml-astro
+
+require {
+  github.com/sjqtentacles/sml-datetime
+}

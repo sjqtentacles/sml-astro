@@ -1,0 +1,9 @@
+(* MLB for the sml-astro library: the vendored sml-datetime civil-date
+ * arithmetic plus the astronomy sources.  Consumers reference this file.
+ *
+ * sml-datetime's datetime.mlb is included so consumers (the test suite,
+ * examples) can name `structure DateTime` alongside `Astro`. *)
+$(SML_LIB)/basis/basis.mlb
+../lib/github.com/sjqtentacles/sml-datetime/datetime.mlb
+astro.sig
+astro.sml
