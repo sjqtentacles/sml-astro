@@ -1,5 +1,7 @@
 # sml-astro
 
+[![CI](https://github.com/sjqtentacles/sml-astro/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-astro/actions/workflows/ci.yml)
+
 Astronomy basics in pure Standard ML — Julian Date / Modified Julian Date from
 a Gregorian date(time) and back, a Kepler orbit solver (Newton's method for
 `M = E − e·sin E`, true anomaly, perifocal position), and a low-precision solar
