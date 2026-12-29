@@ -14,7 +14,7 @@ byte-identically under both [MLton](http://mlton.org/) and
 
 ## Status
 
-- 59 assertions, green on MLton and Poly/ML (byte-identical pass count).
+- 76 assertions, green on MLton and Poly/ML (byte-identical pass count).
 - Basis-library + vendored `sml-datetime` only; deterministic across compilers.
 - Vendors `sml-datetime` (Layout B), so the repo builds standalone.
 

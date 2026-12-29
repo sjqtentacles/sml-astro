@@ -35,6 +35,39 @@ struct
       val () = checkApproxTol 1E~10 "residual e=0.2 M=2.0" (0.0, residual (2.0, 0.2))
       val () = checkApproxTol 1E~10 "residual e=0.7 M=3.0" (0.0, residual (3.0, 0.7))
 
+      val () = Harness.section "Kepler: e close to 1"
+
+      val () = checkApproxTol 1E~6 "E(e=0.999, M=0.11) = 0.879912"
+                 (0.879912, A.solveKepler { m = 0.11, e = 0.999 })
+      (* the residual over M = k pi / 2000, k = 0 .. 2000, both signs *)
+      fun solved e =
+        List.all
+          (fn k =>
+             let val m = pi * Real.fromInt k / 2000.0
+             in Real.abs (residual (m, e)) <= 1E~10
+                andalso Real.abs (residual (~m, e)) <= 1E~10 end)
+          (List.tabulate (2001, fn k => k))
+      val () = Harness.check "residual sweep e=0.8" (solved 0.8)
+      val () = Harness.check "residual sweep e=0.81" (solved 0.81)
+      val () = Harness.check "residual sweep e=0.995" (solved 0.995)
+      val () = Harness.check "residual sweep e=0.999" (solved 0.999)
+      val () = Harness.check "residual sweep e=0.999999" (solved 0.999999)
+      val () = checkApprox "M=0 gives E = 0 (e=0.999)"
+                 (0.0, A.solveKepler { m = 0.0, e = 0.999 })
+      val () = checkApproxTol 1E~12 "M=pi gives E = pi (e=0.999)"
+                 (pi, A.solveKepler { m = pi, e = 0.999 })
+
+      val () = Harness.section "Kepler: M outside [-pi, pi]"
+
+      val base = A.solveKepler { m = 1.0, e = 0.999 }
+      val () = checkApprox "E(M + 2 pi) = E(M) + 2 pi"
+                 (base + 2.0 * pi, A.solveKepler { m = 1.0 + 2.0 * pi, e = 0.999 })
+      val () = checkApprox "E(M - 6 pi) = E(M) - 6 pi"
+                 (base - 6.0 * pi, A.solveKepler { m = 1.0 - 6.0 * pi, e = 0.999 })
+      val () = checkApprox "residual e=0.5 M=104" (0.0, residual (104.0, 0.5))
+      val () = checkApprox "e=0 gives E = M (M=100)"
+                 (100.0, A.solveKepler { m = 100.0, e = 0.0 })
+
       val () = Harness.section "Kepler: published value e=0.1, M=0.5"
 
       (* the classic worked example: E approx 0.552481 rad *)
