@@ -10,10 +10,12 @@ struct
   fun deg2rad d = d * pi / 180.0
   fun rad2deg r = r * 180.0 / pi
 
-  (* reduce to [0, 360) *)
+  (* reduce to [0, 360); a tiny negative remainder rounds up to 360.0 itself *)
   fun norm360 x =
-    let val r = Real.rem (x, 360.0)
-    in if r < 0.0 then r + 360.0 else r end
+    let
+      val r = Real.rem (x, 360.0)
+      val r' = if r < 0.0 then r + 360.0 else r
+    in if r' >= 360.0 then 0.0 else r' end
 
   (* reduce to [-180, 180) *)
   fun norm180 x =
@@ -45,10 +47,13 @@ struct
 
   (* ---- Kepler orbit ---- *)
 
-  fun solveKepler { m, e } =
+  (* Solve for 0 <= m <= pi.  E - e sin E - m is convex there, so from E = pi
+     Newton descends to the root without overshooting.  That is slower than the
+     guess m + e sin m, which is safe only while e is not close to 1: beyond
+     about 0.99 its first step can land where the slope is nearly 0. *)
+  fun solveHalf (m, e) =
     let
-      (* a good initial guess speeds convergence; M itself suffices for e<1 *)
-      val e0 = m + e * Math.sin m
+      val e0 = if e > 0.8 andalso m > 0.0 then pi else m + e * Math.sin m
       fun iter (eA, k) =
         if k <= 0 then eA
         else
@@ -60,6 +65,15 @@ struct
             if Real.abs (eN - eA) <= 1.0E~14 then eN else iter (eN, k - 1)
           end
     in iter (e0, 100) end
+
+  (* Reduce m to [-pi, pi] and use the odd symmetry.  E - m = e sin E has the
+     same period, so it is added back to the caller's m. *)
+  fun solveKepler { m, e } =
+    let
+      val twoPi = 2.0 * pi
+      val r = m - twoPi * Real.realFloor (m / twoPi + 0.5)
+      val eA = if r < 0.0 then ~ (solveHalf (~r, e)) else solveHalf (r, e)
+    in if Real.== (r, m) then eA else m + e * Math.sin eA end
 
   fun trueAnomaly { e, eccAnomaly } =
     let

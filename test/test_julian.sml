@@ -62,6 +62,35 @@ struct
                  (2451544.5, A.jdFromDate (A.dateFromJD 2451545.0))
       val () = checkApprox "JD round trip through datetime"
                  (2440587.5, A.jdFromDateTime (A.dateTimeFromJD 2440587.5))
+
+      (* Expected values from Python's datetime, shifted by whole 400-year
+         cycles of 146097 days. JD 0 is noon on -4713-11-24. *)
+      val () = Harness.section "dates before 0000-03-01"
+      fun ymd {year, month, day} =
+        Int.toString year ^ "/" ^ Int.toString month ^ "/" ^ Int.toString day
+      val () = Harness.checkString "dateFromJD 0" ("~4713/11/24", ymd (A.dateFromJD 0.0))
+      val jd0 = A.dateTimeFromJD 0.0
+      val () = Harness.checkString "dateTimeFromJD 0 date" ("~4713/11/24", ymd (#date jd0))
+      val () = Harness.checkInt "dateTimeFromJD 0 hour" (12, #hour (#time jd0))
+      val () = checkApprox "and back to 0" (0.0, A.jdFromDateTime jd0)
+      val () = checkApprox "MJD of 0000-01-01" (~678941.0, A.mjdFromDate (date (0, 1, 1)))
+      val () =
+        List.app
+          (fn (y, m, d, jd) =>
+             let val name = ymd (date (y, m, d))
+             in
+               checkApprox ("jdFromDate " ^ name) (jd, A.jdFromDate (date (y, m, d)));
+               Harness.checkString ("dateFromJD of " ^ name) (name, ymd (A.dateFromJD jd))
+             end)
+          [ (~4800, 1, 1, ~32104.5), (~4713, 11, 24, ~0.5), (~400, 2, 29, 1575021.5)
+          , (~1, 12, 31, 1721058.5), (0, 1, 1, 1721059.5), (0, 2, 29, 1721118.5)
+          , (0, 3, 1, 1721119.5) ]
+      (* every midnight of years -4800 to 0: 4801 years, 1753530 days *)
+      fun roundTrips i =
+        i >= 1753530 orelse
+        let val jd = ~32104.5 + Real.fromInt i
+        in Real.== (A.jdFromDate (A.dateFromJD jd), jd) andalso roundTrips (i + 1) end
+      val () = Harness.check "round trip of every day, years ~4800 to 0" (roundTrips 0)
     in
       ()
     end

@@ -78,6 +78,15 @@ struct
                  (A.sunRightAscension A.j2000, #rightAscension p)
       val () = checkApprox "sunPosition equationOfTime matches"
                  (A.equationOfTime A.j2000, #equationOfTime p)
+
+      val () = Harness.section "norm360 / norm180 stay inside their ranges"
+      val tiny = A.norm360 ~1.0E~20
+      val () = Harness.check "norm360 of a tiny negative is below 360"
+                 (tiny >= 0.0 andalso tiny < 360.0)
+      val () = checkApprox "norm360 ~1e-20 = 0" (0.0, tiny)
+      val () = checkApprox "norm360 -90 = 270" (270.0, A.norm360 ~90.0)
+      val () = checkApprox "norm360 -360 = 0" (0.0, A.norm360 ~360.0)
+      val () = checkApprox "norm180 ~1e-20 = 0" (0.0, A.norm180 ~1.0E~20)
     in
       ()
     end
